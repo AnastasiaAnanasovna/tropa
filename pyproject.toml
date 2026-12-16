@@ -1,0 +1,36 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = ["backend/*/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["backend"]
+omit = [
+  "backend/manage.py",
+  "backend/config/asgi.py",
+  "backend/config/wsgi.py",
+  "backend/*/migrations/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80
+exclude_also = [
+  "if TYPE_CHECKING:",
+  "if __name__ == .__main__.:",
+]
+
+[tool.coverage.html]
+directory = "htmlcov"
+
