@@ -1,0 +1,2 @@
+"""User accounts application."""
+
