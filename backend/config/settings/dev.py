@@ -25,4 +25,3 @@ try:
     INTERNAL_IPS.append(f"{container_ip.rsplit('.', 1)[0]}.1")
 except OSError:
     pass
-

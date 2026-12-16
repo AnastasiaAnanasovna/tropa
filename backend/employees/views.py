@@ -16,4 +16,3 @@ class EmployeeViewSet(ModelViewSet):
     queryset = Employee.objects.select_related("department")
     serializer_class = EmployeeSerializer
     permission_classes = (IsAuthenticated, StrictDjangoModelPermissions)
-

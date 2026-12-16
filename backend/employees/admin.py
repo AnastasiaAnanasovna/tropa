@@ -14,4 +14,3 @@ class EmployeeAdmin(admin.ModelAdmin):
     list_filter = ("department", "is_active")
     list_select_related = ("department",)
     search_fields = ("last_name", "first_name", "position")
-

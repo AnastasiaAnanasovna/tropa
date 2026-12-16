@@ -26,4 +26,3 @@ post_save.connect(_log_created, sender=Department, dispatch_uid="department_crea
 post_save.connect(_log_created, sender=Employee, dispatch_uid="employee_created_audit")
 post_delete.connect(_log_deleted, sender=Department, dispatch_uid="department_deleted_audit")
 post_delete.connect(_log_deleted, sender=Employee, dispatch_uid="employee_deleted_audit")
-

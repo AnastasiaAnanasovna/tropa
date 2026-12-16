@@ -16,4 +16,3 @@ class IsManager(BasePermission):
             or user.groups.filter(name="Менеджеры").exists()
             or user.has_perm("orders.change_order")
         )
-

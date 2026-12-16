@@ -27,4 +27,3 @@ class EmployeeSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "department_name", "created_at", "updated_at")
-

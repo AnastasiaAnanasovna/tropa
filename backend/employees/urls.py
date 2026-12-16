@@ -7,4 +7,3 @@ router.register("departments", DepartmentViewSet, basename="department")
 router.register("employees", EmployeeViewSet, basename="employee")
 
 urlpatterns = router.urls
-

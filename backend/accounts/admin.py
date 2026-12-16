@@ -9,4 +9,3 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = (*UserAdmin.fieldsets, ("Профиль", {"fields": ("phone", "employee")}))
     add_fieldsets = (*UserAdmin.add_fieldsets, ("Профиль", {"fields": ("phone", "employee")}))
     list_select_related = ("employee",)
-

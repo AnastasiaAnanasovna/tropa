@@ -8,4 +8,3 @@ class EmployeesConfig(AppConfig):
 
     def ready(self):
         from employees import signals  # noqa: F401
-

@@ -23,4 +23,3 @@ def healthz(_request):
         return JsonResponse({"status": "error", "version": __version__}, status=503)
 
     return JsonResponse({"status": "ok", "version": __version__})
-
