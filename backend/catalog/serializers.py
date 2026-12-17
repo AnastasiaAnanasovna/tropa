@@ -1,5 +1,9 @@
 from decimal import Decimal
+from io import BytesIO
+from uuid import uuid4
 
+from django.core.files.base import ContentFile
+from PIL import Image, ImageOps
 from rest_framework import serializers
 
 from catalog.models import Category, Product, Review
@@ -40,6 +44,9 @@ class ProductSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(ProductSerializer):
     can_review = serializers.BooleanField(read_only=True)
 
+    class Meta(ProductSerializer.Meta):
+        fields = (*ProductSerializer.Meta.fields, "can_review")
+
 
 class ManagerProductSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(required=False, allow_null=True)
@@ -71,7 +78,18 @@ class ManagerProductSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Размер изображения не должен превышать 5 МБ.")
         if value.image.format not in {"PNG", "JPEG", "WEBP"}:
             raise serializers.ValidationError("Загрузите изображение в формате PNG, JPEG или WebP.")
-        return value
+        if value.image.width * value.image.height > 16_000_000:
+            raise serializers.ValidationError("Разрешение должно быть не выше 16 мегапикселей.")
+        output = BytesIO()
+        try:
+            with Image.open(value) as original:
+                photo = ImageOps.exif_transpose(original).convert("RGB")
+                photo.thumbnail((2048, 2048))
+                photo.info.clear()
+                photo.save(output, format="JPEG", quality=90)
+        except (OSError, ValueError) as exc:
+            raise serializers.ValidationError("Не удалось прочитать изображение.") from exc
+        return ContentFile(output.getvalue(), name=f"{uuid4().hex}.jpg")
 
     def validate(self, attrs):
         for field in ("price", "weight_kg"):
