@@ -23,10 +23,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "corsheaders",
+    "django_filters",
     "rest_framework",
     "accounts.apps.AccountsConfig",
     "employees.apps.EmployeesConfig",
+    "catalog",
 ]
 
 MIDDLEWARE = [
@@ -84,6 +87,8 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BACKEND_DIR / "staticfiles"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BACKEND_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
