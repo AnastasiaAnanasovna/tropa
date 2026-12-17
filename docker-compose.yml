@@ -29,6 +29,9 @@ services:
       LOG_LEVEL: "${LOG_LEVEL:-INFO}"
       EMAIL_HOST: mailpit
       EMAIL_PORT: 1025
+      DEMO_BUYER_PASSWORD: "${DEMO_BUYER_PASSWORD:-}"
+      DEMO_MANAGER_PASSWORD: "${DEMO_MANAGER_PASSWORD:-}"
+      DEMO_ADMIN_PASSWORD: "${DEMO_ADMIN_PASSWORD:-}"
     volumes:
       - ./backend:/app
     ports:
