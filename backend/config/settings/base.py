@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "employees.apps.EmployeesConfig",
     "catalog",
+    "cart",
 ]
 
 MIDDLEWARE = [
