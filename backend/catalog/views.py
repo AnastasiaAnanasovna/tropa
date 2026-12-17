@@ -1,5 +1,7 @@
 from accounts.permissions import IsManager
+from django.db import transaction
 from django.db.models import BooleanField, Exists, OuterRef, Value
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.plumbing import build_array_type, build_basic_type, build_object_type
@@ -153,7 +155,25 @@ class ManagerProducts(viewsets.ModelViewSet):
     serializer_class = ManagerProductSerializer
     permission_classes = (IsManager,)
     parser_classes = (JSONParser, MultiPartParser, FormParser)
-    pagination_class = PageNumberPagination
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.action in {"update", "partial_update", "destroy"}:
+            return queryset.select_for_update()
+        return queryset
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @transaction.atomic
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError as exc:
+            raise ValidationError(
+                {"detail": "Товар уже используется в заказах. Снимите его с публикации."}
+            ) from exc
 
 
 class ManagerReviews(viewsets.GenericViewSet, generics.ListAPIView):

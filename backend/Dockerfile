@@ -16,10 +16,13 @@ RUN groupadd --gid 1000 app \
 
 FROM base AS dev
 
+ENV COVERAGE_RCFILE=/pyproject.toml
+
 COPY backend/requirements /tmp/requirements
 RUN python -m pip install --no-cache-dir -r /tmp/requirements/dev.txt
 
 COPY --chown=app:app backend /app
+COPY pyproject.toml /pyproject.toml
 
 USER app
 
@@ -49,5 +52,5 @@ USER app
 
 EXPOSE 8000
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-", "--error-logfile", "-"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--error-logfile", "-"]
 

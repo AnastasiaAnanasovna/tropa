@@ -6,6 +6,10 @@ from .base import *  # noqa: F403
 from .base import env
 
 DEBUG = True
+ENABLE_DEMO_DATA = True
+DEMO_PASSWORDS = {
+    role: env(f"DEMO_{role.upper()}_PASSWORD", default="") for role in ("buyer", "manager", "admin")
+}
 
 INSTALLED_APPS += ["debug_toolbar"]  # noqa: F405
 MIDDLEWARE.insert(1, "debug_toolbar.middleware.DebugToolbarMiddleware")  # noqa: F405

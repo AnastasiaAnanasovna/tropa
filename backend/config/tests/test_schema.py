@@ -20,3 +20,9 @@ class OpenAPIContractTests(SimpleTestCase):
         self.assertIn(
             "multipart/form-data", paths["/api/manager/products/"]["post"]["requestBody"]["content"]
         )
+        self.assertIn("/api/cart/merge/", paths)
+        self.assertIn("/api/manager/orders/{id}/status/", paths)
+        self.assertIn("201", paths["/api/orders/"]["post"]["responses"])
+        schemas = schema["components"]["schemas"]
+        self.assertIn("allowed_transitions", schemas["ManagerOrderOutput"]["properties"])
+        self.assertNotIn("allowed_transitions", schemas["OrderOutput"]["properties"])

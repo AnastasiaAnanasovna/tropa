@@ -1,8 +1,8 @@
 # Тропа
 
-Монорепозиторий дипломной веб-платформы интернет-магазина туристического снаряжения
-и товаров для кемпинга. На первом этапе подготовлены Django API и инфраструктура
-локальной разработки; клиентское приложение будет добавлено отдельно.
+Монорепозиторий магазина туристического снаряжения и товаров для кемпинга.
+Django API включает каталог с поиском, модуль М1 с отзывами и модерацией,
+корзину и оформление заказов. Клиентское приложение будет добавлено отдельно.
 
 ## Быстрый старт
 
@@ -12,19 +12,46 @@
 cp .env.example .env
 docker compose up -d --build
 docker compose exec web python manage.py migrate
+docker compose exec web python manage.py setup_groups
+docker compose exec web python manage.py seed_demo
 docker compose exec web python manage.py check
 curl http://localhost:8000/healthz/
 ```
 
 На Windows файл окружения можно создать командой `Copy-Item .env.example .env`.
-Mailpit доступен по адресу <http://localhost:8025>, API — по адресу
-<http://localhost:8000/api/>.
+Если `.env` создан на первом этапе, добавьте в него три переменные `DEMO_…_PASSWORD`
+из шаблона перед запуском `seed_demo`.
+
+Swagger UI доступен на [localhost:8000/api/docs/](http://localhost:8000/api/docs/),
+Mailpit — на [localhost:8025](http://localhost:8025).
+Для защищённых вызовов API получите пару токенов в `POST /api/auth/token/`
+и передайте токен доступа в заголовке `Authorization: Bearer <access>`.
+Локальные демо-имена пользователей — `buyer`, `manager`, `admin` и `buyer-1`…`buyer-7`.
+Пароли берутся из `.env`. Демо-набор содержит 24 товара, 7 одобренных отзывов на
+палатку «Альпина 2» (slug `tr-001`) и 4 отзыва в очереди модерации.
+
+## Сценарии API
+
+- Каталог принимает slug категории в `category`, включая её подкатегории.
+  Если строка `q` не дала результатов, в `suggestions` приходят варианты с похожими названиями.
+- Отзывы о товаре возвращаются по 5 штук. Ссылка `next` ведёт на следующую страницу.
+  Новый отзыв появляется у менеджера, а в публичном списке и рейтинге — после одобрения.
+- `POST /api/cart/merge/` принимает объект с `items`, где у каждого товара указаны
+  `product_id` и `quantity`. При оформлении `POST /api/orders/` сервер берёт товары
+  из корзины. Курьер стоит 500 ₽ и бесплатен от 5000 ₽. Если есть опасный груз
+  или суммарный вес больше 20 кг, доступен самовывоз.
+- Покупатель отменяет новый заказ через `POST /api/orders/{id}/cancel/`.
+  Менеджер меняет статус через `POST /api/manager/orders/{id}/status/`,
+  передавая следующий статус в поле `status`.
 
 ## Проверки
 
 ```bash
 docker compose exec web ruff check .
-docker compose exec web python manage.py test --settings=config.settings.test
+docker compose exec web python manage.py makemigrations --check --dry-run
+docker compose exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/tropa-schema.yaml
+docker compose exec web coverage run manage.py test --settings=config.settings.test
+docker compose exec web coverage report
 docker compose exec \
   -e DJANGO_SETTINGS_MODULE=config.settings.prod \
   -e SECRET_KEY=replace-with-a-long-random-production-secret \
@@ -33,9 +60,15 @@ docker compose exec \
   web python manage.py check --deploy
 ```
 
+Интеграционным тестам требуется PostgreSQL 16. Для отдельного экземпляра используйте
+UTF-8 и локаль, которая распознаёт кириллицу. Роли из `DATABASE_URL` нужны право
+создавать тестовую БД и доступ к расширению `pg_trgm`.
+
 ## Конфиденциальность
 
-Проект не хранит реквизиты банковских карт: предполагается оплата при получении.
-В Git разрешён только шаблон `.env.example`; локальный `.env` и production-секреты
-не должны попадать в историю репозитория.
+Оплата при получении, без сбора реквизитов банковских карт. Заказ хранит имя
+получателя и контактный email, телефон можно оставить пустым. Адрес хранится
+для курьерской доставки. Для логинов и
+секретов развёртывания используйте переменные окружения. Демо-учётные записи
+предназначены для локальной разработки.
 

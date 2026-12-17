@@ -32,6 +32,8 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "employees.apps.EmployeesConfig",
     "catalog",
+    "cart",
+    "orders",
 ]
 
 MIDDLEWARE = [
@@ -113,6 +115,10 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Каталог туристического снаряжения, отзывы, корзина и заказы.",
     "VERSION": "0.2.0",
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "ReviewStatusEnum": "catalog.models.Review.Status",
+        "OrderStatusEnum": "orders.models.Order.Status",
+    },
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "SERVE_INCLUDE_SCHEMA": False,
