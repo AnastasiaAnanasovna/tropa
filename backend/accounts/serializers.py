@@ -37,6 +37,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             with transaction.atomic():
                 return User.objects.create_user(**validated_data)
         except IntegrityError as exc:
-            if User.objects.filter(username=validated_data["username"]).exists():
+            username = User.normalize_username(validated_data["username"])
+            if User.objects.filter(username=username).exists():
                 raise serializers.ValidationError({"username": "Это имя уже занято."}) from exc
             raise

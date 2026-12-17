@@ -26,3 +26,13 @@ class JWTTests(APITestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertIn("password", response.json())
+
+    def test_registration_rejects_equivalent_unicode_username(self):
+        password = "Different-test-only-92#"
+        url = "/api/auth/register/"
+        self.assertEqual(
+            self.client.post(url, {"username": "customer", "password": password}).status_code, 201
+        )
+        response = self.client.post(url, {"username": "ｃustomer", "password": password})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("username", response.json())
