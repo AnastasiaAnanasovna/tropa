@@ -101,7 +101,7 @@ function ProductDetails({ product, epoch, authenticated }: { product: ProductDet
         <div className="detail-price"><strong>{money(product.price)}</strong>{product.old_price && <del>{money(product.old_price)}</del>}</div>
         <p className={product.stock > 0 ? "availability" : "muted"}>{product.stock > 0 ? `В наличии: ${product.stock} шт.` : "Нет в наличии"}</p>
         {cart.actionError && <p role="alert" className="field-error">{typeof cart.actionError === "string" ? cart.actionError : errorText(cart.actionError)}</p>}
-        <button type="button" className="button primary add-button" disabled={cart.pending || already >= product.stock}
+        <button type="button" className="button primary add-button" disabled={cart.loading || cart.pending || already >= product.stock}
           onClick={() => cart.add(product)}><Icon name="cart"/> {already >= product.stock && product.stock > 0 ? "Весь остаток в корзине" : "В корзину"}</button>
         {already > 0 && <Link to="/cart" className="in-cart">В корзине: {already} шт. →</Link>}
       </div>

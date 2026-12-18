@@ -2,7 +2,8 @@
 
 Монорепозиторий магазина туристического снаряжения и товаров для кемпинга.
 Django API включает каталог с поиском, модуль М1 с отзывами и модерацией,
-корзину и оформление заказов. Клиентское приложение будет добавлено отдельно.
+корзину и оформление заказов. В `frontend/` предусмотрена адаптивная
+витрина покупателя на React с двумя темами, корзиной и личным кабинетом.
 
 ## Быстрый старт
 
@@ -24,6 +25,7 @@ curl http://localhost:8000/healthz/
 
 Swagger UI доступен на [localhost:8000/api/docs/](http://localhost:8000/api/docs/),
 Mailpit — на [localhost:8025](http://localhost:8025).
+Витрина — на [localhost:5173](http://localhost:5173).
 Для защищённых вызовов API получите пару токенов в `POST /api/auth/token/`
 и передайте токен доступа в заголовке `Authorization: Bearer <access>`.
 Локальные демо-имена пользователей — `buyer`, `manager`, `admin` и `buyer-1`…`buyer-7`.
@@ -52,6 +54,10 @@ docker compose exec web python manage.py makemigrations --check --dry-run
 docker compose exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/tropa-schema.yaml
 docker compose exec web coverage run manage.py test --settings=config.settings.test
 docker compose exec web coverage report
+docker compose exec frontend npm run typecheck
+docker compose exec frontend npm run lint
+docker compose exec frontend npm test
+docker compose exec frontend npm run build
 docker compose exec \
   -e DJANGO_SETTINGS_MODULE=config.settings.prod \
   -e SECRET_KEY=replace-with-a-long-random-production-secret \
@@ -64,6 +70,30 @@ docker compose exec \
 UTF-8 и локаль, которая распознаёт кириллицу. Роли из `DATABASE_URL` нужны право
 создавать тестовую БД и доступ к расширению `pg_trgm`.
 
+### Фронтенд без Docker
+
+При запущенном Django на порту 8000 и Node.js 24:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run api:types
+```
+
+Прокси Vite принимает `VITE_PROXY_TARGET` из окружения и направляет
+`/api` и `/media` к Django. При использовании Compose он обращается к сервису `web`.
+Для локальных настроек можно скопировать `frontend/.env.example` в `frontend/.env`.
+Типы API находятся в `src/api/schema.d.ts` и генерируются командой
+`npm run api:types` из OpenAPI, доступного на порту 8000. Без работающего сервера
+можно выполнить `python manage.py spectacular --file backend_schema.yml` из
+`backend/`, затем `npx openapi-typescript ../backend/backend_schema.yml -o src/api/schema.d.ts`
+из `frontend/` и удалить временный YAML.
+
 ## Конфиденциальность
 
 Оплата при получении, без сбора реквизитов банковских карт. Заказ хранит имя
@@ -71,4 +101,8 @@ UTF-8 и локаль, которая распознаёт кириллицу. �
 для курьерской доставки. Для логинов и
 секретов развёртывания используйте переменные окружения. Демо-учётные записи
 предназначены для локальной разработки.
+
+В браузере гостевая корзина и тема хранятся локально, а JWT — в
+`sessionStorage` текущей вкладки. Данные форм заказа и входа не сохраняются
+в постоянном хранилище браузера.
 

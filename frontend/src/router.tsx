@@ -2,15 +2,9 @@ import { createBrowserRouter, Navigate, Outlet, useLocation, type RouteObject } 
 import { catalogQuery, categoriesQuery, orderQuery, productQuery, queryClient, cartQuery, ordersQuery } from "./api/queries"
 import { sessionStore, useSession } from "./api/session"
 import { loginPath, requireUser } from "./auth/auth"
-import { AuthPage } from "./auth/AuthPage"
-import { CartPage } from "./cart/CartPage"
-import { CatalogPage } from "./catalog/CatalogPage"
 import { parseFilters } from "./catalog/filters"
-import { ProductPage } from "./catalog/ProductPage"
 import { StoreLayout } from "./components/StoreLayout"
 import { Loading, NotFound, StoreErrorBoundary } from "./components/Ui"
-import { CheckoutPage } from "./orders/CheckoutPage"
-import { OrderPage, OrdersPage } from "./orders/OrdersPage"
 
 function ProtectedOutlet() {
   const { tokens } = useSession()
@@ -26,7 +20,7 @@ export const routes: RouteObject[] = [{
   children: [
     {
       index: true,
-      Component: CatalogPage,
+      lazy: async () => ({ Component: (await import("./catalog/CatalogPage")).CatalogPage }),
       loader: ({ request }) => {
         void queryClient.prefetchQuery(categoriesQuery())
         void queryClient.prefetchQuery(catalogQuery(parseFilters(new URL(request.url).searchParams)))
@@ -35,32 +29,38 @@ export const routes: RouteObject[] = [{
     },
     {
       path: "products/:slug",
-      Component: ProductPage,
+      lazy: async () => ({ Component: (await import("./catalog/ProductPage")).ProductPage }),
       loader: ({ params }) => {
         if (params.slug) void queryClient.prefetchQuery(productQuery(params.slug))
         void queryClient.prefetchQuery(categoriesQuery())
         return null
       },
     },
-    { path: "cart", Component: CartPage },
-    { path: "login", element: <AuthPage key="login" mode="login"/> },
-    { path: "register", element: <AuthPage key="register" mode="register"/> },
+    { path: "cart", lazy: async () => ({ Component: (await import("./cart/CartPage")).CartPage }) },
+    { path: "login", lazy: async () => {
+      const { AuthPage } = await import("./auth/AuthPage")
+      return { Component: () => <AuthPage key="login" mode="login"/> }
+    } },
+    { path: "register", lazy: async () => {
+      const { AuthPage } = await import("./auth/AuthPage")
+      return { Component: () => <AuthPage key="register" mode="register"/> }
+    } },
     {
       loader: requireUser,
       Component: ProtectedOutlet,
       ErrorBoundary: StoreErrorBoundary,
       children: [
-        { path: "checkout", Component: CheckoutPage, loader: () => {
+        { path: "checkout", lazy: async () => ({ Component: (await import("./orders/CheckoutPage")).CheckoutPage }), loader: () => {
           const session = sessionStore.getSnapshot()
           if (session.tokens) void queryClient.prefetchQuery(cartQuery(session.epoch))
           return null
         } },
-        { path: "orders", Component: OrdersPage, loader: () => {
+        { path: "orders", lazy: async () => ({ Component: (await import("./orders/OrdersPage")).OrdersPage }), loader: () => {
           const session = sessionStore.getSnapshot()
           if (session.tokens) void queryClient.prefetchQuery(ordersQuery(session.epoch))
           return null
         } },
-        { path: "orders/:orderId", Component: OrderPage, loader: ({ params }) => {
+        { path: "orders/:orderId", lazy: async () => ({ Component: (await import("./orders/OrdersPage")).OrderPage }), loader: ({ params }) => {
           const session = sessionStore.getSnapshot()
           const id = Number(params.orderId)
           if (session.tokens && Number.isSafeInteger(id) && id > 0) {

@@ -142,7 +142,7 @@ export function CatalogPage() {
                 <button className="button secondary" onClick={() => setParams({})}>Сбросить фильтры</button>
               </EmptyState> : <div className="product-grid">{catalog.data.results.map((product, index) =>
                 <ProductCard key={product.id} product={product} epoch={epoch} eager={index < 3} add={() => cart.add(product)}
-                  disabled={cart.pending || (cart.cart.items.find((line) => line.product_id === product.id)?.quantity ?? 0) >= product.stock}/>,
+                  disabled={cart.loading || cart.pending || (cart.cart.items.find((line) => line.product_id === product.id)?.quantity ?? 0) >= product.stock}/>,
               )}</div>}
               {(catalog.data.next || catalog.data.previous) && <nav className="pagination" aria-label="Страницы каталога">
                 <button className="button secondary" disabled={!catalog.data.previous} onClick={() => change("page", String(Math.max(1, (filters.page ?? 1) - 1)))}>Назад</button>

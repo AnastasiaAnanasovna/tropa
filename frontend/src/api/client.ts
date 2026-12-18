@@ -3,8 +3,8 @@ import type { paths } from "./schema"
 import { sessionStore } from "./session"
 
 const baseUrl = () => window.location.origin
-const raw = createClient<paths>({ baseUrl: baseUrl(), fetch: (req) => fetch(req) })
-export const api = createClient<paths>({ baseUrl: baseUrl(), fetch: (req) => fetch(req) })
+const raw = createClient<paths>({ baseUrl: baseUrl(), credentials: "omit", fetch: (req) => fetch(req) })
+export const api = createClient<paths>({ baseUrl: baseUrl(), credentials: "omit", fetch: (req) => fetch(req) })
 
 type RequestState = { copy: Request; epoch: number; access: string; publicRead: boolean }
 const pendingRequests = new Map<string, RequestState>()

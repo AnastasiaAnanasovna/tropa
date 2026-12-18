@@ -69,6 +69,10 @@ export function CheckoutPage() {
 
   if (state.loading) return <Loading/>
   if (state.queryError) return <ErrorNotice error={state.queryError} retry={() => { void state.retry() }}/>
+  if (state.guestPending) return <EmptyState title="Объедините гостевую корзину">
+    <p>Чтобы оформить все выбранные товары, завершите объединение корзин.</p>
+    <Link className="button primary" to="/cart">К корзине</Link>
+  </EmptyState>
   if (!cart.items.length && !mutation.isSuccess) return <EmptyState title="Корзина пуста"><Link className="button primary" to="/">В каталог</Link></EmptyState>
   return <section className="content-page">
     <div className="page-heading"><Link to="/cart" className="back-link">← К корзине</Link><h1>Оформление заказа</h1></div>
