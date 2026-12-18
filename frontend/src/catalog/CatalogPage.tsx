@@ -53,13 +53,13 @@ function CategoryTree({ categories, active, change }: { categories: Category[]; 
   </>
 }
 
-function ProductCard({ product, add, disabled, epoch }: {
-  product: Product; add: () => void; disabled: boolean; epoch: number
+function ProductCard({ product, add, disabled, epoch, eager }: {
+  product: Product; add: () => void; disabled: boolean; epoch: number; eager: boolean
 }) {
   const prefetch = () => { void queryClient.prefetchQuery(productQuery(product.slug, epoch)) }
   return <article className="surface product-card" onMouseEnter={prefetch}>
     <Link className="product-photo" to={`/products/${product.slug}`} onFocus={prefetch} aria-label={product.name}>
-      <ProductImage image={product.image} name={product.name}/>
+      <ProductImage image={product.image} name={product.name} eager={eager}/>
       {product.old_price && <span className="sale-tag">Скидка</span>}
     </Link>
     <div className="product-info">
@@ -80,6 +80,7 @@ function ProductCard({ product, add, disabled, epoch }: {
 export function CatalogPage() {
   useDocumentTitle("Каталог")
   const [params, setParams] = useSearchParams()
+  const [showFilters, setShowFilters] = useState(false)
   const filters = parseFilters(params)
   const { epoch } = useSession()
   const catalog = useQuery(catalogQuery(filters))
@@ -103,6 +104,11 @@ export function CatalogPage() {
         <SearchBox value={filters.q ?? ""} change={change}/></div>
       <div className="catalog-layout">
         <aside className="catalog-sidebar surface" aria-label="Категории и фильтры">
+          <button type="button" className="mobile-filter-toggle button secondary" aria-expanded={showFilters}
+            aria-controls="catalog-sidebar-content" onClick={() => setShowFilters((shown) => !shown)}>
+            Категории и фильтры <span aria-hidden="true">{showFilters ? "−" : "+"}</span>
+          </button>
+          <div id="catalog-sidebar-content" className={`sidebar-content${showFilters ? " is-open" : ""}`}>
           <h3>Категории</h3>
           {categories.isPending ? <p className="muted">Загрузка категорий…</p> : categories.isError ?
             <ErrorNotice error={categories.error} retry={() => { void categories.refetch() }}/> :
@@ -117,6 +123,7 @@ export function CatalogPage() {
               <label>Цена до, ₽<input type="number" min="0" value={filters.price_max ?? ""} placeholder="Любая" onChange={(event) => change("price_max", event.target.value)}/></label></div>
             <label className="checkbox"><input type="checkbox" checked={filters.in_stock === true} onChange={(event) => change("in_stock", event.target.checked ? "true" : "")}/> Только в наличии</label>
             <label className="checkbox"><input type="checkbox" checked={filters.on_sale === true} onChange={(event) => change("on_sale", event.target.checked ? "true" : "")}/> Со скидкой</label>
+          </div>
           </div>
         </aside>
         <div className="catalog-content">
@@ -133,8 +140,8 @@ export function CatalogPage() {
                   {catalog.data.suggestions.map((item) => <Link key={item.slug} to={`/products/${item.slug}`}>{item.name}</Link>)}
                 </div>}
                 <button className="button secondary" onClick={() => setParams({})}>Сбросить фильтры</button>
-              </EmptyState> : <div className="product-grid">{catalog.data.results.map((product) =>
-                <ProductCard key={product.id} product={product} epoch={epoch} add={() => cart.add(product)}
+              </EmptyState> : <div className="product-grid">{catalog.data.results.map((product, index) =>
+                <ProductCard key={product.id} product={product} epoch={epoch} eager={index < 3} add={() => cart.add(product)}
                   disabled={cart.pending || (cart.cart.items.find((line) => line.product_id === product.id)?.quantity ?? 0) >= product.stock}/>,
               )}</div>}
               {(catalog.data.next || catalog.data.previous) && <nav className="pagination" aria-label="Страницы каталога">

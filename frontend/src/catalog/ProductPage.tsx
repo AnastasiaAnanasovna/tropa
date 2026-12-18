@@ -92,7 +92,7 @@ function ProductDetails({ product, epoch, authenticated }: { product: ProductDet
       {category && <><Link to={`/?category=${encodeURIComponent(category.slug)}`}>{category.name}</Link><span>/</span></>}
       <span>{product.name}</span></nav>
     <section className="product-detail surface">
-      <div className="detail-photo"><ProductImage image={product.image} name={product.name}/></div>
+      <div className="detail-photo"><ProductImage image={product.image} name={product.name} eager/></div>
       <div className="detail-content"><span className="muted sku">Артикул {product.sku}</span><h1>{product.name}</h1>
         <RatingDisplay rating={product.rating} count={product.reviews_count}/>
         <p className="detail-description">{product.description}</p>

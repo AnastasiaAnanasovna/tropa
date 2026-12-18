@@ -41,7 +41,7 @@ const publicPaths = new Set([
 
 const jwtMiddleware: Middleware = {
   onRequest({ request, schemaPath, id }) {
-    // Credentials are sent only to this application's origin and protected endpoints.
+    // Public catalogue reads use the session to determine whether reviews are allowed.
     const current = sessionStore.getSnapshot()
     const authEndpoint = schemaPath === "/api/auth/register/"
       || schemaPath === "/api/auth/token/" || schemaPath === "/api/auth/token/refresh/"

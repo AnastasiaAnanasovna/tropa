@@ -24,6 +24,7 @@ function messages(value: unknown): string[] {
 
 export function errorText(error: unknown): string {
   if (error instanceof ApiError) {
+    if (error.status >= 500) return error.message
     return messages(error.details).join(" ") || error.message
   }
   return "Не удалось выполнить запрос. Проверьте соединение и повторите попытку."
@@ -35,6 +36,7 @@ export function fieldError(error: unknown, name: string): string {
 }
 
 export function formError(error: unknown, fields: readonly string[]): string {
+  if (error instanceof ApiError && error.status >= 500) return error.message
   if (error instanceof ApiError && error.details && typeof error.details === "object"
     && !Array.isArray(error.details)) {
     const unknown = Object.entries(error.details).filter(([key]) => !fields.includes(key))

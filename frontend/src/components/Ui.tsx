@@ -1,5 +1,5 @@
 import { Link, useRouteError } from "react-router"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { ApiError, errorText } from "../api/errors"
 import { mediaUrl } from "../lib/format"
 import { useDocumentTitle } from "../hooks/useDocumentTitle"
@@ -41,14 +41,15 @@ export function Loading() {
   return <div className="surface loading" role="status"><span className="skeleton skeleton-line"/>Загрузка…</div>
 }
 
-export function ProductImage({ image, name }: { image: string | null | undefined; name: string }) {
+export function ProductImage({ image, name, eager = false }: { image: string | null | undefined; name: string; eager?: boolean }) {
+  const [failed, setFailed] = useState<string | undefined>()
   const src = mediaUrl(image)
-  return src ? <img src={src} alt={name} loading="lazy"/> :
+  return src && src !== failed ? <img src={src} alt={name} loading={eager ? "eager" : "lazy"} onError={() => setFailed(src)}/> :
     <div className="image-placeholder" role="img" aria-label={`Фото недоступно: ${name}`}><Icon name="mountain" size={54}/></div>
 }
 
 export function RatingDisplay({ rating, count }: { rating: number | null; count: number }) {
-  return <div className="rating-display">
+  return <div className="rating-display" role="img" aria-label={rating === null ? "Нет оценок" : `Средний рейтинг ${rating.toFixed(1)} из 5, отзывов: ${count}`}>
     <span className="rating-star" aria-hidden="true">★</span>
     <span>{rating === null ? "Нет оценок" : rating.toFixed(1).replace(".", ",")}</span>
     <span className="muted">({count})</span>

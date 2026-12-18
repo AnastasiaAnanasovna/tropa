@@ -4,8 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { api } from "../api/client"
 import { fieldError, formError, unwrap } from "../api/errors"
-import { sessionStore } from "../api/session"
-import { mergeGuestCart } from "../cart/merge"
 import { FieldMessage } from "../components/Ui"
 import { useDocumentTitle } from "../hooks/useDocumentTitle"
 import { z } from "../lib/zod"
@@ -33,10 +31,8 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
     mutationFn: async (credentials: Credentials) => {
       if (registering) {
         unwrap(await api.POST("/api/auth/register/", { body: credentials }))
-        const tokens = unwrap(await api.POST("/api/auth/token/", { body: credentials }))
-        sessionStore.login(tokens)
-        try { await mergeGuestCart(sessionStore.getSnapshot().epoch) } catch { /* Retry on cart page. */ }
-      } else await login(credentials)
+      }
+      await login(credentials)
     },
     onSuccess: () => { void navigate(next, { replace: true }) },
   })
