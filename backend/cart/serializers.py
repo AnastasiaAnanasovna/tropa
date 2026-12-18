@@ -17,7 +17,7 @@ class CartItemOutput(serializers.Serializer):
     product_id = serializers.IntegerField()
     name = serializers.CharField(source="product.name")
     slug = serializers.SlugField(source="product.slug")
-    image = serializers.ImageField(source="product.image")
+    image = serializers.ImageField(source="product.image", allow_null=True)
     stock = serializers.IntegerField(source="product.stock")
     price = serializers.DecimalField(source="product.price", max_digits=12, decimal_places=2)
     weight_kg = serializers.DecimalField(source="product.weight_kg", max_digits=8, decimal_places=2)

@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": { "typescript/no-explicit-any": "error" },
+  "ignorePatterns": ["src/api/schema.d.ts", "dist/**"]
+}
