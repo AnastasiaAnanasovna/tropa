@@ -15,7 +15,11 @@ venv
 .coverage
 htmlcov
 node_modules
+**/node_modules
 dist
+**/dist
+**/.vite
+**/coverage
 staticfiles
 media
 **/media

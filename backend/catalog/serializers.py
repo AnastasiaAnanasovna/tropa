@@ -13,11 +13,13 @@ class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = ("id", "parent", "name", "slug")
+        read_only_fields = fields
 
 
 class ProductSerializer(serializers.ModelSerializer):
     rating = serializers.FloatField(read_only=True, allow_null=True)
     reviews_count = serializers.IntegerField(read_only=True)
+    image = serializers.ImageField(read_only=True, allow_null=True)
 
     class Meta:
         model = Product
@@ -39,6 +41,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "rating",
             "reviews_count",
         )
+        read_only_fields = fields
 
 
 class ProductDetailSerializer(ProductSerializer):
@@ -113,11 +116,13 @@ class PublicReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
         fields = ("id", "rating", "text", "created_at")
+        read_only_fields = fields
 
 
 class ReviewReceiptSerializer(PublicReviewSerializer):
     class Meta(PublicReviewSerializer.Meta):
         fields = (*PublicReviewSerializer.Meta.fields, "status")
+        read_only_fields = fields
 
 
 class ManagerReviewSerializer(ReviewReceiptSerializer):

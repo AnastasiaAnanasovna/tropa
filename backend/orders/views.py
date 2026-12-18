@@ -8,7 +8,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
-from orders.models import Order, OrderItem
+from orders.models import Order, OrderItem, OrderStatusLog
 from orders.serializers import ChangeStatusInput, ManagerOrderOutput, OrderOutput, PlaceOrderInput
 from orders.services import OrderError, cancel_by_customer, change_status, place_order
 
@@ -19,7 +19,8 @@ class OrderPagination(PageNumberPagination):
 
 class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     queryset = Order.objects.prefetch_related(
-        Prefetch("items", queryset=OrderItem.objects.order_by("pk"))
+        Prefetch("items", queryset=OrderItem.objects.order_by("pk")),
+        Prefetch("status_log", queryset=OrderStatusLog.objects.order_by("created_at", "pk")),
     ).order_by("-created_at", "-pk")
     serializer_class = OrderOutput
     pagination_class = OrderPagination

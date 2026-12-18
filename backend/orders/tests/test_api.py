@@ -182,6 +182,10 @@ class OrderTests(APITestCase):
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 5)
         self.assertEqual(OrderStatusLog.objects.filter(order_id=pk).count(), 2)
+        self.assertEqual(
+            [entry["status"] for entry in cancelled.json()["status_history"]], ["new", "cancelled"]
+        )
+        self.assertNotIn("changed_by", cancelled.json()["status_history"][0])
 
     def test_manager_transitions_and_customer_cancellation_rule(self):
         pk = self.checkout().json()["id"]
