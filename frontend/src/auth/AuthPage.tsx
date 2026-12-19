@@ -40,8 +40,12 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const passwordError = errors.password?.message || fieldError(mutation.error, "password")
   const general = formError(mutation.error, ["username", "password"])
 
-  return <section className="auth-page">
-    <form className="surface form-card auth-form" onSubmit={handleSubmit((value) => mutation.mutate(value))} noValidate>
+  return <section className="surface auth-page">
+    <div className="auth-art">
+      <img src="/images/auth-art.jpg" alt="" width={1728} height={2304} fetchPriority="high"/>
+      <div className="auth-welcome"><h2>Добро пожаловать на Тропу</h2><p>Новые маршруты начинаются здесь.</p></div>
+    </div>
+    <div className="auth-panel"><form className="form-card auth-form" onSubmit={handleSubmit((value) => mutation.mutate(value))} noValidate>
       <Link to="/" className="back-link">← В каталог</Link>
       <h1>{registering ? "Создать аккаунт" : "Войти в Тропу"}</h1>
       <p className="muted">{registering ? "Сохраняйте корзину, оформляйте заказы и делитесь отзывами." : "Войдите, чтобы открыть свою корзину и заказы."}</p>
@@ -55,6 +59,6 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
       <FieldMessage id="password-error" error={passwordError}/>
       <button type="submit" className="button primary" disabled={mutation.isPending}>{mutation.isPending ? "Подождите…" : registering ? "Зарегистрироваться" : "Войти"}</button>
       <p className="auth-switch">{registering ? "Уже есть аккаунт?" : "Впервые в Тропе?"} <Link to={`${registering ? "/login" : "/register"}?next=${encodeURIComponent(next)}`}>{registering ? "Войти" : "Зарегистрироваться"}</Link></p>
-    </form>
+    </form></div>
   </section>
 }

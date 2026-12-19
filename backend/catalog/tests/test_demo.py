@@ -1,5 +1,7 @@
 from io import StringIO
+from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from accounts.models import User
 from django.core.management import call_command
@@ -28,6 +30,8 @@ class DemoDataTests(TestCase):
     def test_seed_is_idempotent_and_preserves_moderation_decisions(self):
         with (
             TemporaryDirectory() as media,
+            TemporaryDirectory() as assets,
+            patch("catalog.demo.SEED_ASSETS_DIR", Path(assets)),
             override_settings(
                 MEDIA_ROOT=media,
                 ENABLE_DEMO_DATA=True,
@@ -55,3 +59,55 @@ class DemoDataTests(TestCase):
             self.assertEqual(review.status, Review.Status.REJECTED)
             self.assertEqual(Review.objects.count(), 11)
             self.assertEqual(Product.objects.count(), 24)
+
+    def test_seed_replaces_legacy_image_and_refreshes_jpeg_without_duplicates(self):
+        with (
+            TemporaryDirectory() as media,
+            TemporaryDirectory() as assets,
+            patch("catalog.demo.SEED_ASSETS_DIR", Path(assets)),
+            override_settings(
+                MEDIA_ROOT=media,
+                ENABLE_DEMO_DATA=True,
+                DEMO_PASSWORDS={
+                    "buyer": "demo-buyer",
+                    "manager": "demo-manager",
+                    "admin": "demo-admin",
+                },
+            ),
+        ):
+            call_command("seed_demo", stdout=StringIO())
+            product = Product.objects.get(sku="TR-001")
+            legacy = Path(product.image.path)
+            self.assertTrue(legacy.is_file())
+            source = Path(assets) / "tr-001.jpeg"
+            Image.new("RGB", (1200, 900), "#d93a32").save(source)
+            with self.captureOnCommitCallbacks(execute=True):
+                call_command("seed_demo", stdout=StringIO())
+            product.refresh_from_db()
+            self.assertEqual(product.image.name, "products/tr-001.jpg")
+            self.assertFalse(legacy.exists())
+            with product.image.open() as uploaded, Image.open(uploaded) as photo:
+                self.assertEqual(
+                    (photo.format, photo.size, photo.mode), ("JPEG", (960, 720), "RGB")
+                )
+                self.assertGreater(photo.getpixel((480, 360))[0], 180)
+
+            Image.new("RGB", (720, 960), "#24c667").save(source)
+            with self.captureOnCommitCallbacks(execute=True):
+                call_command("seed_demo", stdout=StringIO())
+            product.refresh_from_db()
+            self.assertEqual(product.image.name, "products/tr-001.jpg")
+            self.assertEqual(
+                [path.name for path in Path(media, "products").glob("tr-001*")], ["tr-001.jpg"]
+            )
+            with product.image.open() as uploaded, Image.open(uploaded) as photo:
+                self.assertGreater(photo.getpixel((480, 360))[1], 170)
+            current = Path(product.image.path).read_bytes()
+            with self.captureOnCommitCallbacks(execute=True):
+                call_command("seed_demo", stdout=StringIO())
+            product.refresh_from_db()
+            self.assertEqual(product.image.name, "products/tr-001.jpg")
+            self.assertEqual(Path(product.image.path).read_bytes(), current)
+            self.assertEqual(
+                [path.name for path in Path(media, "products").glob("tr-001*")], ["tr-001.jpg"]
+            )

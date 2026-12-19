@@ -4,7 +4,7 @@ import { ApiError, errorText } from "../api/errors"
 import { mediaUrl } from "../lib/format"
 import { useDocumentTitle } from "../hooks/useDocumentTitle"
 
-export function Icon({ name, size = 22 }: { name: "mountain" | "cart" | "sun" | "moon" | "search" | "arrow" | "pin" | "weight"; size?: number }) {
+export function Icon({ name, size = 22 }: { name: "mountain" | "cart" | "sun" | "moon" | "search" | "arrow" | "pin" | "weight" | "wallet"; size?: number }) {
   const paths = {
     mountain: <><path d="M2 19 9 6l4 7 3-4 6 10Z"/><path d="m7 10 2 2 2-2"/></>,
     cart: <><path d="M3 4h2l2.5 12h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></>,
@@ -14,6 +14,7 @@ export function Icon({ name, size = 22 }: { name: "mountain" | "cart" | "sun" | 
     arrow: <path d="M4 12h16m-6-6 6 6-6 6"/>,
     pin: <><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></>,
     weight: <><path d="M7 8h10l3 12H4L7 8Z"/><circle cx="12" cy="6" r="3"/></>,
+    wallet: <><rect x="3" y="6" width="18" height="13" rx="3"/><path d="m5 6 12-3 1 3M21 11h-5a2 2 0 0 0 0 4h5"/><path d="M17 13h.01"/></>,
   }
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>
 }

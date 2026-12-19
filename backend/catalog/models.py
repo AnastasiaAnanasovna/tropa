@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.contrib.postgres.search import (
     SearchQuery,
     SearchRank,
@@ -9,7 +9,8 @@ from django.contrib.postgres.search import (
 )
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import Avg, Count, F, Q
+from django.db.models import Avg, Case, Count, F, Q, Value, When
+from django.db.models.functions import Upper
 
 
 class Category(models.Model):
@@ -56,7 +57,23 @@ class ProductQuerySet(models.QuerySet):
 
     def search(self, text):
         query = SearchQuery(text, config="russian", search_type="websearch")
-        return self.filter(search_vector=query).annotate(rank=SearchRank(F("search_vector"), query))
+        return (
+            self.filter(
+                Q(search_vector=query)
+                | Q(name__icontains=text)
+                | Q(sku__icontains=text)
+                | Q(description__icontains=text)
+            )
+            .annotate(
+                match_priority=Case(
+                    When(name__istartswith=text, then=Value(2)),
+                    When(name__icontains=text, then=Value(1)),
+                    default=Value(0),
+                ),
+                rank=SearchRank(F("search_vector"), query),
+            )
+            .order_by("-match_priority", "-rank", "pk")
+        )
 
     def similar_to(self, text):
         return (
@@ -99,6 +116,15 @@ class Product(models.Model):
         indexes = [
             GinIndex(fields=["search_vector"], name="product_search_gin"),
             GinIndex(fields=["name"], opclasses=["gin_trgm_ops"], name="product_name_trgm_gin"),
+            # Django compiles icontains to UPPER(column) LIKE UPPER(pattern) on PostgreSQL.
+            GinIndex(
+                OpClass(Upper("name"), name="gin_trgm_ops"), name="product_name_upper_trgm_gin"
+            ),
+            GinIndex(OpClass(Upper("sku"), name="gin_trgm_ops"), name="product_sku_upper_trgm_gin"),
+            GinIndex(
+                OpClass(Upper("description"), name="gin_trgm_ops"),
+                name="product_desc_upper_trgm_gin",
+            ),
         ]
         constraints = [
             models.CheckConstraint(condition=Q(price__gt=0), name="product_price_positive"),

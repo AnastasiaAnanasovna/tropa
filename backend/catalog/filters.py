@@ -24,7 +24,7 @@ class ProductFilter(filters.FilterSet):
         fields = ("season",)
 
     def search(self, queryset, name, value):
-        return queryset.search(value).order_by("-rank", "pk")
+        return queryset.search(value)
 
     def by_category(self, queryset, name, value):
         category = Category.objects.filter(slug=value).first()
