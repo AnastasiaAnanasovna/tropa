@@ -3,12 +3,10 @@ import { catalogQuery, categoriesQuery, orderQuery, productQuery, queryClient, c
 import { sessionStore, useSession } from "./api/session"
 import { loginPath, requireManager, requireUser } from "./auth/auth"
 import { parseFilters } from "./catalog/filters"
+import { CatalogPage } from "./catalog/CatalogPage"
+import { ProductPage } from "./catalog/ProductPage"
 import { StoreLayout } from "./components/StoreLayout"
 import { Loading, NotFound, StoreErrorBoundary } from "./components/Ui"
-import { ManagerErrorBoundary, ManagerLayout } from "./manager/ManagerLayout"
-import { ManagerOrderPage, ManagerOrdersPage } from "./manager/ManagerOrdersPage"
-import { ManagerProductFormPage, ManagerProductsPage } from "./manager/ManagerProductsPage"
-import { ManagerReviewsPage } from "./manager/ManagerReviewsPage"
 
 function ProtectedOutlet() {
   const { tokens } = useSession()
@@ -24,7 +22,7 @@ export const routes: RouteObject[] = [{
   children: [
     {
       index: true,
-      lazy: async () => ({ Component: (await import("./catalog/CatalogPage")).CatalogPage }),
+      Component: CatalogPage,
       loader: ({ request }) => {
         void queryClient.prefetchQuery(categoriesQuery())
         void queryClient.prefetchQuery(catalogQuery(parseFilters(new URL(request.url).searchParams)))
@@ -33,7 +31,7 @@ export const routes: RouteObject[] = [{
     },
     {
       path: "products/:slug",
-      lazy: async () => ({ Component: (await import("./catalog/ProductPage")).ProductPage }),
+      Component: ProductPage,
       loader: ({ params }) => {
         if (params.slug) void queryClient.prefetchQuery(productQuery(params.slug))
         void queryClient.prefetchQuery(categoriesQuery())
@@ -79,17 +77,19 @@ export const routes: RouteObject[] = [{
 }, {
   path: "/manager",
   loader: requireManager,
-  Component: ManagerLayout,
-  ErrorBoundary: ManagerErrorBoundary,
+  lazy: async () => {
+    const { ManagerLayout, ManagerErrorBoundary } = await import("./manager/ManagerLayout")
+    return { Component: ManagerLayout, ErrorBoundary: ManagerErrorBoundary }
+  },
   HydrateFallback: Loading,
   children: [
     { index: true, element: <Navigate to="orders" replace/> },
-    { path: "orders", Component: ManagerOrdersPage },
-    { path: "orders/:orderId", Component: ManagerOrderPage },
-    { path: "products", Component: ManagerProductsPage },
-    { path: "products/new", Component: ManagerProductFormPage },
-    { path: "products/:productId/edit", Component: ManagerProductFormPage },
-    { path: "reviews", Component: ManagerReviewsPage },
+    { path: "orders", lazy: async () => ({ Component: (await import("./manager/ManagerOrdersPage")).ManagerOrdersPage }) },
+    { path: "orders/:orderId", lazy: async () => ({ Component: (await import("./manager/ManagerOrdersPage")).ManagerOrderPage }) },
+    { path: "products", lazy: async () => ({ Component: (await import("./manager/ManagerProductsPage")).ManagerProductsPage }) },
+    { path: "products/new", lazy: async () => ({ Component: (await import("./manager/ManagerProductsPage")).ManagerProductFormPage }) },
+    { path: "products/:productId/edit", lazy: async () => ({ Component: (await import("./manager/ManagerProductsPage")).ManagerProductFormPage }) },
+    { path: "reviews", lazy: async () => ({ Component: (await import("./manager/ManagerReviewsPage")).ManagerReviewsPage }) },
     { path: "*", Component: NotFound },
   ],
 }]
