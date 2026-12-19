@@ -1,9 +1,14 @@
 from io import BytesIO
+from pathlib import Path
 
 from django.core.files.base import ContentFile
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 from catalog.models import Product
+
+SEED_ASSETS_DIR = Path(__file__).resolve().parent / "seed_assets"
+PHOTO_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
+PHOTO_SIZE = (960, 720)
 
 CATEGORIES = (
     ("tents", "Палатки", None),
@@ -300,6 +305,27 @@ PENDING_TEXTS = (
     "Снаряжение легко упаковать обратно в комплектный чехол.",
     "Размеры соответствуют описанию, подходит для наших коротких выездов.",
 )
+
+
+def product_photo(sku):
+    basename = sku.lower()
+    for extension in PHOTO_EXTENSIONS:
+        path = SEED_ASSETS_DIR / f"{basename}{extension}"
+        if path.is_file():
+            with Image.open(path) as original:
+                photo = ImageOps.fit(
+                    ImageOps.exif_transpose(original).convert("RGB"),
+                    PHOTO_SIZE,
+                    method=Image.Resampling.LANCZOS,
+                )
+                output = BytesIO()
+                profile = original.info.get("icc_profile") if original.mode == "RGB" else None
+                if profile:
+                    photo.save(output, "JPEG", quality=88, optimize=True, icc_profile=profile)
+                else:
+                    photo.save(output, "JPEG", quality=88, optimize=True)
+            return ContentFile(output.getvalue(), name=f"{basename}.jpg")
+    return None
 
 
 def product_png(sku):
