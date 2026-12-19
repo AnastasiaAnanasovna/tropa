@@ -15,6 +15,12 @@ class PlaceOrderInput(serializers.Serializer):
 
 class ChangeStatusInput(serializers.Serializer):
     status = serializers.ChoiceField(choices=Order.Status.choices)
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+    def validate(self, attrs):
+        if attrs["reason"] and attrs["status"] != Order.Status.CANCELLED:
+            raise serializers.ValidationError({"reason": "Причина указывается только при отмене."})
+        return attrs
 
 
 class OrderItemOutput(serializers.ModelSerializer):
@@ -33,6 +39,12 @@ class OrderStatusEntry(serializers.ModelSerializer):
     class Meta:
         model = OrderStatusLog
         fields = ("status", "created_at")
+        read_only_fields = fields
+
+
+class ManagerOrderStatusEntry(OrderStatusEntry):
+    class Meta(OrderStatusEntry.Meta):
+        fields = (*OrderStatusEntry.Meta.fields, "reason")
         read_only_fields = fields
 
 
@@ -72,8 +84,11 @@ class OrderOutput(serializers.ModelSerializer):
 
     @extend_schema_field(OrderStatusEntry(many=True))
     def get_status_history(self, order):
-        entries = sorted(order.status_log.all(), key=lambda entry: (entry.created_at, entry.pk))
-        return OrderStatusEntry(entries, many=True).data
+        return OrderStatusEntry(self._status_entries(order), many=True).data
+
+    @staticmethod
+    def _status_entries(order):
+        return sorted(order.status_log.all(), key=lambda entry: (entry.created_at, entry.pk))
 
 
 class ManagerOrderOutput(OrderOutput):
@@ -82,5 +97,12 @@ class ManagerOrderOutput(OrderOutput):
     class Meta(OrderOutput.Meta):
         fields = (*OrderOutput.Meta.fields, "allowed_transitions")
 
+    @extend_schema_field(
+        serializers.ListField(child=serializers.ChoiceField(choices=Order.Status.choices))
+    )
     def get_allowed_transitions(self, order) -> list[str]:
         return sorted(Order.TRANSITIONS[order.status])
+
+    @extend_schema_field(ManagerOrderStatusEntry(many=True))
+    def get_status_history(self, order):
+        return ManagerOrderStatusEntry(self._status_entries(order), many=True).data

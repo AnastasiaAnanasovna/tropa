@@ -143,7 +143,12 @@ class ProductReviews(generics.ListCreateAPIView):
 
 
 @extend_schema_view(
-    list=extend_schema(description="Все товары для управления каталогом."),
+    list=extend_schema(
+        description="Все товары для управления каталогом, включая неопубликованные.",
+        parameters=[
+            OpenApiParameter("q", str, description="Поиск по названию, артикулу и описанию.")
+        ],
+    ),
     create=extend_schema(description="Создать товар. Фото можно передать в multipart/form-data."),
     update=extend_schema(description="Заменить данные товара."),
     partial_update=extend_schema(description="Изменить данные или фото товара."),
@@ -158,6 +163,12 @@ class ManagerProducts(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        if self.action == "list":
+            query = self.request.query_params.get("q", "").strip()
+            if len(query) > 200:
+                raise ValidationError({"q": "Поисковый запрос не должен превышать 200 символов."})
+            if query:
+                queryset = queryset.search(query)
         if self.action in {"update", "partial_update", "destroy"}:
             return queryset.select_for_update()
         return queryset
