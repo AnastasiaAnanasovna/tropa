@@ -21,7 +21,7 @@ class CatalogTests(APITestCase):
         cls.child = Category.objects.create(name="Палатки", slug="tents", parent=cls.root)
         cls.product = Product.objects.create(
             category=cls.child,
-            name="Палатка Альпина",
+            name="Палатка Альпина 2",
             slug="alpina",
             sku="TENT-01",
             description="Палатка для походов и горных экспедиций",
@@ -62,10 +62,41 @@ class CatalogTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual([row["slug"] for row in response.json()["results"]], ["alpina"])
 
+    def test_partial_word_search_prioritizes_name_matches_over_description(self):
+        common = {
+            "category": self.child,
+            "price": "1000",
+            "weight_kg": "1.00",
+            "stock": 3,
+            "season": Product.Season.SUMMER,
+        }
+        Product.objects.create(
+            **common, name="Альпийский коврик", slug="mat", sku="MAT-01", description="Коврик"
+        )
+        Product.objects.create(
+            **common,
+            name="Рюкзак",
+            slug="pack",
+            sku="PACK-AL",
+            description="Для альпийских маршрутов",
+        )
+        response = self.client.get(self.products, {"q": "ал"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [row["name"] for row in response.json()["results"]],
+            ["Альпийский коврик", "Палатка Альпина 2", "Рюкзак"],
+        )
+        self.assertEqual(
+            self.client.get(self.products, {"q": "tent-01"}).json()["results"][0]["slug"],
+            "alpina",
+        )
+
     def test_search_returns_trigram_suggestion_for_typo(self):
-        response = self.client.get(self.products, {"q": "палаткка"})
-        self.assertEqual(response.json()["count"], 0)
-        self.assertEqual(response.json()["suggestions"][0]["slug"], "alpina")
+        for typo in ("палаткка", "полатка"):
+            with self.subTest(typo=typo):
+                response = self.client.get(self.products, {"q": typo})
+                self.assertEqual(response.json()["results"], [])
+                self.assertEqual(response.json()["suggestions"][0]["slug"], "alpina")
 
     def test_filters_season_weight_stock_sale_and_ordering(self):
         self.assertEqual(self.client.get(self.products, {"season": "winter"}).json()["count"], 0)
