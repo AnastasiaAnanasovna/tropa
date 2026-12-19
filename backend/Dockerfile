@@ -40,17 +40,23 @@ RUN python -m venv /opt/venv \
 
 FROM base AS prod
 
-ENV PATH="/opt/venv/bin:${PATH}"
+ENV PATH="/opt/venv/bin:${PATH}" \
+    DJANGO_SETTINGS_MODULE=config.settings.prod
 
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=app:app backend /app
 
-RUN mkdir -p /app/staticfiles \
-    && chown -R app:app /app/staticfiles
+RUN mkdir -p /app/staticfiles /app/media \
+    && chown app:app /app/staticfiles /app/media \
+    && chmod 755 /app/entrypoint-prod.sh
 
 USER app
 
 EXPOSE 8000
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--error-logfile", "-"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=4).close()"]
+
+ENTRYPOINT ["/app/entrypoint-prod.sh"]
+CMD ["gunicorn", "--config", "gunicorn.conf.py", "config.wsgi:application"]
 
