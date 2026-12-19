@@ -26,6 +26,7 @@ export function StoreLayout() {
         <nav aria-label="Основная навигация" className="header-nav">
           <NavLink to="/" end>Каталог</NavLink>
           <NavLink to="/orders">Мои заказы</NavLink>
+          {user?.is_manager && <NavLink to="/manager/orders">Управление</NavLink>}
         </nav>
         <div className="header-actions">
           <button className="icon-button" type="button" onClick={toggle}

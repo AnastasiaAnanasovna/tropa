@@ -45,9 +45,9 @@ def _send_status_email(order_id, recipient, status):
         logger.warning("order_email_failed order_id=%s", order_id)
 
 
-def _record_status(order, previous, actor):
+def _record_status(order, previous, actor, reason=""):
     OrderStatusLog.objects.create(
-        order=order, previous_status=previous, status=order.status, changed_by=actor
+        order=order, previous_status=previous, status=order.status, changed_by=actor, reason=reason
     )
     transaction.on_commit(partial(_send_status_email, order.pk, order.contact_email, order.status))
 
@@ -118,7 +118,7 @@ def place_order(
     return order
 
 
-def _transition(order, new_status, actor):
+def _transition(order, new_status, actor, reason=""):
     previous = order.status
     if new_status not in Order.TRANSITIONS[previous]:
         raise OrderError("Этот переход статуса недоступен.")
@@ -128,14 +128,14 @@ def _transition(order, new_status, actor):
             Product.objects.filter(pk=pk).update(stock=F("stock") + quantities[pk])
     order.status = new_status
     order.save(update_fields=["status"])
-    _record_status(order, previous, actor)
+    _record_status(order, previous, actor, reason)
     return order
 
 
 @transaction.atomic
-def change_status(*, order_id, new_status, actor):
+def change_status(*, order_id, new_status, actor, reason=""):
     order = Order.objects.select_for_update().order_by("pk").get(pk=order_id)
-    return _transition(order, new_status, actor)
+    return _transition(order, new_status, actor, reason)
 
 
 @transaction.atomic

@@ -41,7 +41,7 @@ function OrderDetails({ order, epoch }: { order: Order; epoch: number }) {
     onSuccess: (result) => {
       client.setQueryData(orderQuery(epoch, order.id).queryKey, result)
       void client.invalidateQueries({ queryKey: ["private", epoch, "orders"] })
-      void client.invalidateQueries({ queryKey: ["catalog"] })
+      void client.invalidateQueries({ queryKey: ["products"] })
       void client.invalidateQueries({ queryKey: ["private", epoch, "product"] })
     },
   })

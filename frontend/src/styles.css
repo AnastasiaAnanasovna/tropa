@@ -156,7 +156,7 @@ button, a, input, select { -webkit-tap-highlight-color: transparent; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
 .section-kicker { text-transform: uppercase; letter-spacing: .1em; font-size: .73rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
 .search-box { width: min(100%, 440px); display: flex; align-items: center; border: 1px solid var(--control-border); background: var(--control); border-radius: 12px; padding: 0 13px; gap: 8px; color: var(--muted); min-width: 0; }
-.search-box input:not([type]), .search-box input:focus, .search-box input:focus-visible { flex: 1; padding-inline: 0; border: none; outline: none; box-shadow: none; background: transparent; }
+.search-box input:not([type]), .search-box input[type="search"], .search-box input:focus, .search-box input:focus-visible { flex: 1; padding-inline: 0; border: none; outline: none; box-shadow: none; background: transparent; }
 .search-box:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .clear-search { text-decoration: none; font-size: 1.3rem; line-height: 1; }
 .catalog-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 22px; align-items: start; }

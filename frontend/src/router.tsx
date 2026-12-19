@@ -1,8 +1,10 @@
 import { createBrowserRouter, Navigate, Outlet, useLocation, type RouteObject } from "react-router"
 import { catalogQuery, categoriesQuery, orderQuery, productQuery, queryClient, cartQuery, ordersQuery } from "./api/queries"
 import { sessionStore, useSession } from "./api/session"
-import { loginPath, requireUser } from "./auth/auth"
+import { loginPath, requireManager, requireUser } from "./auth/auth"
 import { parseFilters } from "./catalog/filters"
+import { CatalogPage } from "./catalog/CatalogPage"
+import { ProductPage } from "./catalog/ProductPage"
 import { StoreLayout } from "./components/StoreLayout"
 import { Loading, NotFound, StoreErrorBoundary } from "./components/Ui"
 
@@ -20,7 +22,7 @@ export const routes: RouteObject[] = [{
   children: [
     {
       index: true,
-      lazy: async () => ({ Component: (await import("./catalog/CatalogPage")).CatalogPage }),
+      Component: CatalogPage,
       loader: ({ request }) => {
         void queryClient.prefetchQuery(categoriesQuery())
         void queryClient.prefetchQuery(catalogQuery(parseFilters(new URL(request.url).searchParams)))
@@ -29,7 +31,7 @@ export const routes: RouteObject[] = [{
     },
     {
       path: "products/:slug",
-      lazy: async () => ({ Component: (await import("./catalog/ProductPage")).ProductPage }),
+      Component: ProductPage,
       loader: ({ params }) => {
         if (params.slug) void queryClient.prefetchQuery(productQuery(params.slug))
         void queryClient.prefetchQuery(categoriesQuery())
@@ -70,6 +72,24 @@ export const routes: RouteObject[] = [{
         } },
       ],
     },
+    { path: "*", Component: NotFound },
+  ],
+}, {
+  path: "/manager",
+  loader: requireManager,
+  lazy: async () => {
+    const { ManagerLayout, ManagerErrorBoundary } = await import("./manager/ManagerLayout")
+    return { Component: ManagerLayout, ErrorBoundary: ManagerErrorBoundary }
+  },
+  HydrateFallback: Loading,
+  children: [
+    { index: true, element: <Navigate to="orders" replace/> },
+    { path: "orders", lazy: async () => ({ Component: (await import("./manager/ManagerOrdersPage")).ManagerOrdersPage }) },
+    { path: "orders/:orderId", lazy: async () => ({ Component: (await import("./manager/ManagerOrdersPage")).ManagerOrderPage }) },
+    { path: "products", lazy: async () => ({ Component: (await import("./manager/ManagerProductsPage")).ManagerProductsPage }) },
+    { path: "products/new", lazy: async () => ({ Component: (await import("./manager/ManagerProductsPage")).ManagerProductFormPage }) },
+    { path: "products/:productId/edit", lazy: async () => ({ Component: (await import("./manager/ManagerProductsPage")).ManagerProductFormPage }) },
+    { path: "reviews", lazy: async () => ({ Component: (await import("./manager/ManagerReviewsPage")).ManagerReviewsPage }) },
     { path: "*", Component: NotFound },
   ],
 }]

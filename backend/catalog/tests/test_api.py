@@ -62,6 +62,18 @@ class CatalogTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual([row["slug"] for row in response.json()["results"]], ["alpina"])
 
+    def test_manager_product_search_includes_unpublished_products(self):
+        Product.objects.filter(pk=self.product.pk).update(is_active=False)
+        self.client.force_authenticate(self.manager)
+        response = self.client.get("/api/manager/products/", {"q": "ал"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [(row["slug"], row["is_active"]) for row in response.json()],
+            [
+                ("alpina", False),
+            ],
+        )
+
     def test_partial_word_search_prioritizes_name_matches_over_description(self):
         common = {
             "category": self.child,

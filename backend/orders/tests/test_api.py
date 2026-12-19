@@ -223,6 +223,29 @@ class OrderTests(APITestCase):
             self.client.delete(f"/api/manager/products/{self.product.pk}/").status_code, 400
         )
 
+    def test_manager_filters_orders_and_records_private_cancellation_reason(self):
+        pk = self.checkout().json()["id"]
+        staff = APIClient()
+        staff.force_authenticate(self.manager)
+        url = "/api/manager/orders/"
+        self.assertEqual(staff.get(url, {"status": "new"}).json()["count"], 1)
+        self.assertEqual(staff.get(url, {"status": "cancelled"}).json()["count"], 0)
+        self.assertEqual(staff.get(url, {"status": "unknown"}).status_code, 400)
+        response = staff.post(
+            f"{url}{pk}/status/", {"status": "cancelled", "reason": "Ошибка комплектации"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status_history"][-1]["reason"], "Ошибка комплектации")
+        self.assertEqual(staff.get(url, {"status": "new"}).json()["count"], 0)
+        self.assertEqual(staff.get(url, {"status": "cancelled"}).json()["count"], 1)
+        self.assertEqual(
+            OrderStatusLog.objects.get(order_id=pk, status="cancelled").reason,
+            "Ошибка комплектации",
+        )
+        self.assertNotIn(
+            "reason", self.client.get(f"{self.orders}{pk}/").json()["status_history"][-1]
+        )
+
 
 class PhoneTests(SimpleTestCase):
     def test_phone_normalization(self):

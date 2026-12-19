@@ -281,7 +281,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Список заказов для менеджера. */
+        /** @description Список заказов для менеджера с фильтрацией по статусу. */
         get: operations["manager_orders_list"];
         put?: never;
         post?: never;
@@ -332,7 +332,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Все товары для управления каталогом. */
+        /** @description Все товары для управления каталогом, включая неопубликованные. */
         get: operations["manager_products_list"];
         put?: never;
         /** @description Создать товар. Фото можно передать в multipart/form-data. */
@@ -507,6 +507,8 @@ export interface components {
         };
         ChangeStatusInputRequest: {
             status: components["schemas"]["OrderStatusEnum"];
+            /** @default  */
+            reason: string;
         };
         /**
          * @description * `pickup` - Самовывоз
@@ -595,9 +597,15 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
             items: components["schemas"]["OrderItemOutput"][];
-            readonly status_history: components["schemas"]["OrderStatusEntry"][];
+            readonly status_history: components["schemas"]["ManagerOrderStatusEntry"][];
             readonly can_cancel: boolean;
-            readonly allowed_transitions: string[];
+            readonly allowed_transitions: components["schemas"]["OrderStatusEnum"][];
+        };
+        ManagerOrderStatusEntry: {
+            readonly status: components["schemas"]["OrderStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly reason: string;
         };
         ManagerProduct: {
             readonly id: number;
@@ -1574,6 +1582,7 @@ export interface operations {
             query?: {
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                status?: "cancelled" | "confirmed" | "delivered" | "new" | "shipped";
             };
             header?: never;
             path?: never;
@@ -1643,7 +1652,10 @@ export interface operations {
     };
     manager_products_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Поиск по названию, артикулу и описанию. */
+                q?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

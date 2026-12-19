@@ -76,6 +76,7 @@ class OrderStatusLog(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="status_log")
     previous_status = models.CharField(max_length=9, choices=Order.Status.choices, blank=True)
     status = models.CharField(max_length=9, choices=Order.Status.choices)
+    reason = models.CharField(max_length=500, blank=True, default="")
     changed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
     )

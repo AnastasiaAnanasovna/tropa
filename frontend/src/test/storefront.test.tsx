@@ -73,7 +73,7 @@ it("filters the catalog from a visual category tile", async () => {
   const tile = await screen.findByRole("button", { name: "Категория: Палатки" })
   await userEvent.setup().click(tile)
   await waitFor(() => expect(new URLSearchParams(router.state.location.search).get("category")).toBe("tents"))
-  expect(tile).toHaveAttribute("aria-pressed", "true")
+  await waitFor(() => expect(tile).toHaveAttribute("aria-pressed", "true"))
 })
 
 it("submits pending review, updates can_review, and hides the form", async () => {

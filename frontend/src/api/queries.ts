@@ -38,7 +38,7 @@ export const categoriesQuery = () => queryOptions({
 })
 
 export const catalogQuery = (filters: CatalogFilters) => queryOptions({
-  queryKey: ["catalog", filters],
+  queryKey: ["products", "catalog", filters],
   queryFn: async ({ signal }) => unwrap(await api.GET("/api/catalog/products/", {
     params: { query: filters }, signal,
   })),
@@ -86,3 +86,11 @@ export const orderQuery = (epoch: number, id: number) => queryOptions({
   queryKey: ["private", epoch, "order", id],
   queryFn: async ({ signal }) => unwrap(await api.GET("/api/orders/{id}/", { params: { path: { id } }, signal })),
 })
+
+export function invalidateProducts(client: QueryClient, epoch: number, slug?: string) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: ["products"] }),
+    client.invalidateQueries({ queryKey: ["private", epoch, "product", ...(slug ? [slug] : [])] }),
+    ...(slug ? [client.invalidateQueries({ queryKey: ["reviews", slug] })] : []),
+  ])
+}

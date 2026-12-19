@@ -1,7 +1,7 @@
 from accounts.permissions import IsManager
 from django.db.models import Prefetch
 from django.http import Http404
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -63,12 +63,25 @@ class CustomerOrders(OrderViewSet):
 
 
 @extend_schema_view(
-    list=extend_schema(description="Список заказов для менеджера."),
+    list=extend_schema(
+        description="Список заказов для менеджера с фильтрацией по статусу.",
+        parameters=[OpenApiParameter("status", str, enum=Order.Status.values)],
+    ),
     retrieve=extend_schema(description="Заказ и доступные менеджеру переходы статуса."),
 )
 class ManagerOrders(OrderViewSet):
     serializer_class = ManagerOrderOutput
     permission_classes = (IsManager,)
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.action == "list":
+            order_status = self.request.query_params.get("status")
+            if order_status:
+                if order_status not in Order.Status.values:
+                    raise ValidationError({"status": "Неизвестный статус заказа."})
+                queryset = queryset.filter(status=order_status)
+        return queryset
 
     @extend_schema(
         description="Изменить статус заказа по допустимому переходу.",
@@ -84,6 +97,7 @@ class ManagerOrders(OrderViewSet):
                 order_id=self.get_object().pk,
                 new_status=serializer.validated_data["status"],
                 actor=request.user,
+                reason=serializer.validated_data["reason"],
             )
         except Order.DoesNotExist as exc:
             raise Http404 from exc
