@@ -50,3 +50,9 @@ export async function requireUser({ request }: LoaderFunctionArgs) {
     throw error
   }
 }
+
+export async function requireManager(args: LoaderFunctionArgs) {
+  const user = await requireUser(args)
+  if (!user.is_manager) throw new Response("Нет доступа", { status: 403 })
+  return user
+}

@@ -57,7 +57,7 @@ export function CheckoutPage() {
       client.setQueryData(cartQuery(epoch).queryKey, emptyCart)
       client.setQueryData(orderQuery(epoch, order.id).queryKey, order)
       void client.invalidateQueries({ queryKey: ["private", epoch, "orders"] })
-      void client.invalidateQueries({ queryKey: ["catalog"] })
+      void client.invalidateQueries({ queryKey: ["products"] })
       void client.invalidateQueries({ queryKey: ["private", epoch, "product"] })
       void navigate(`/orders/${order.id}`, { replace: true })
     },

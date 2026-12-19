@@ -1,10 +1,14 @@
 import { createBrowserRouter, Navigate, Outlet, useLocation, type RouteObject } from "react-router"
 import { catalogQuery, categoriesQuery, orderQuery, productQuery, queryClient, cartQuery, ordersQuery } from "./api/queries"
 import { sessionStore, useSession } from "./api/session"
-import { loginPath, requireUser } from "./auth/auth"
+import { loginPath, requireManager, requireUser } from "./auth/auth"
 import { parseFilters } from "./catalog/filters"
 import { StoreLayout } from "./components/StoreLayout"
 import { Loading, NotFound, StoreErrorBoundary } from "./components/Ui"
+import { ManagerErrorBoundary, ManagerLayout } from "./manager/ManagerLayout"
+import { ManagerOrderPage, ManagerOrdersPage } from "./manager/ManagerOrdersPage"
+import { ManagerProductFormPage, ManagerProductsPage } from "./manager/ManagerProductsPage"
+import { ManagerReviewsPage } from "./manager/ManagerReviewsPage"
 
 function ProtectedOutlet() {
   const { tokens } = useSession()
@@ -70,6 +74,22 @@ export const routes: RouteObject[] = [{
         } },
       ],
     },
+    { path: "*", Component: NotFound },
+  ],
+}, {
+  path: "/manager",
+  loader: requireManager,
+  Component: ManagerLayout,
+  ErrorBoundary: ManagerErrorBoundary,
+  HydrateFallback: Loading,
+  children: [
+    { index: true, element: <Navigate to="orders" replace/> },
+    { path: "orders", Component: ManagerOrdersPage },
+    { path: "orders/:orderId", Component: ManagerOrderPage },
+    { path: "products", Component: ManagerProductsPage },
+    { path: "products/new", Component: ManagerProductFormPage },
+    { path: "products/:productId/edit", Component: ManagerProductFormPage },
+    { path: "reviews", Component: ManagerReviewsPage },
     { path: "*", Component: NotFound },
   ],
 }]
