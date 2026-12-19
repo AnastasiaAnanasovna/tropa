@@ -2,9 +2,16 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from accounts.models import User
 from accounts.permissions import user_is_manager
+
+
+class RussianTokenObtainPairSerializer(TokenObtainPairSerializer):
+    default_error_messages = {
+        "no_active_account": "Неверное имя пользователя или пароль.",
+    }
 
 
 class MeSerializer(serializers.ModelSerializer):
