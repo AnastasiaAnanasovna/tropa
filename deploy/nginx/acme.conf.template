@@ -1,0 +1,21 @@
+# First-start configuration until Certbot issues the certificate.
+server {
+    listen 80 default_server;
+    server_name ${DOMAIN};
+    include /etc/nginx/tropa/security.conf;
+
+    location = /nginx-healthz {
+        access_log off;
+        return 204;
+    }
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 503;
+    }
+}
