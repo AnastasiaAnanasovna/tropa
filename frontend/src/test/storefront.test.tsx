@@ -68,6 +68,14 @@ it("appends five-review pages and hides the button at the end", async () => {
   expect(screen.queryByRole("button", { name: "Показать ещё" })).not.toBeInTheDocument()
 })
 
+it("filters the catalog from a visual category tile", async () => {
+  const router = open("/")
+  const tile = await screen.findByRole("button", { name: "Категория: Палатки" })
+  await userEvent.setup().click(tile)
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get("category")).toBe("tents"))
+  expect(tile).toHaveAttribute("aria-pressed", "true")
+})
+
 it("submits pending review, updates can_review, and hides the form", async () => {
   sessionStore.login({ access: "token", refresh: "refresh" })
   let submitted = false
