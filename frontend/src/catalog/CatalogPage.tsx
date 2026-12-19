@@ -11,6 +11,7 @@ import { useDebounce } from "../hooks/useDebounce"
 import { useDocumentTitle } from "../hooks/useDocumentTitle"
 import { money, seasons, weight } from "../lib/format"
 import { orderings, parseFilters } from "./filters"
+import { AboutBrand, QuickCategories, StoreBenefits } from "./StoreEditorial"
 
 type SetFilter = (key: string, value: string, replace?: boolean) => void
 
@@ -99,6 +100,8 @@ export function CatalogPage() {
 
   return <>
     <Hero/>
+    <StoreBenefits/>
+    <QuickCategories active={filters.category} onSelect={(slug) => change("category", slug)}/>
     <section id="catalog" className="catalog-section" tabIndex={-1}>
       <div className="section-heading"><div><p className="section-kicker">Каталог снаряжения</p><h2>Подготовьтесь к маршруту</h2></div>
         <SearchBox value={filters.q ?? ""} change={change}/></div>
@@ -153,5 +156,6 @@ export function CatalogPage() {
         </div>
       </div>
     </section>
+    <AboutBrand/>
   </>
 }

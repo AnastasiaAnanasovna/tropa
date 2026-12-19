@@ -4,6 +4,8 @@ import { loginPath, logout, useUser } from "../auth/auth"
 import { useCart } from "../cart/useCart"
 import { useTheme } from "../hooks/useTheme"
 import { Icon } from "./Ui"
+import { Brand } from "./Brand"
+import { storeCategories } from "../catalog/storeCategories"
 
 export function StoreLayout() {
   const { theme, toggle } = useTheme()
@@ -12,12 +14,15 @@ export function StoreLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   useEffect(() => { document.scrollingElement?.scrollTo({ top: 0 }) }, [location.pathname])
+  useEffect(() => {
+    if (location.hash === "#catalog") document.getElementById("catalog")?.scrollIntoView?.({ block: "start" })
+  }, [location.pathname, location.hash, location.search])
 
   return <>
     <a className="skip-link" href="#main">К содержимому</a>
     <header className="site-header">
       <div className="header-inner page-width">
-        <Link to="/" className="brand" aria-label="Тропа, главная"><span className="brand-mark"><Icon name="mountain" size={25}/></span><span>ТРОПА<small>МАГАЗИН СНАРЯЖЕНИЯ</small></span></Link>
+        <Brand/>
         <nav aria-label="Основная навигация" className="header-nav">
           <NavLink to="/" end>Каталог</NavLink>
           <NavLink to="/orders">Мои заказы</NavLink>
@@ -44,7 +49,11 @@ export function StoreLayout() {
     </header>
     <main id="main" className="page-width site-main" tabIndex={-1}><Outlet/></main>
     <footer className="site-footer"><div className="page-width footer-inner">
-      <div><Link to="/" className="footer-brand">Тропа</Link><p>Демонстрационный магазин снаряжения. Оплата при получении, банковские карты не запрашиваются.</p></div>
+      <div className="footer-intro"><Brand footer/><p>Демонстрационный магазин снаряжения. Оплата при получении, банковские карты не запрашиваются.</p></div>
+      <nav className="footer-categories" aria-label="Категории в подвале">
+        <h2>Каталог</h2>
+        <div>{storeCategories.map(({ slug, name }) => <Link key={slug} to={`/?category=${slug}#catalog`}>{name}</Link>)}</div>
+      </nav>
       <span className="version">Версия {import.meta.env.VITE_APP_VERSION ?? "dev"}</span>
     </div></footer>
   </>
