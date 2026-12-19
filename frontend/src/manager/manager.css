@@ -1,0 +1,113 @@
+.manager-header-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.manager-header-actions { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.manager-account { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.manager-return { font-size: .85rem; font-weight: 700; text-decoration: none; }
+.manager-shell { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding-block: 30px 56px; flex: 1; align-items: start; }
+.manager-sidebar { position: sticky; top: 104px; padding: 17px; }
+.manager-sidebar .section-kicker { margin: 4px 8px 12px; }
+.manager-nav { display: grid; gap: 7px; }
+.manager-nav a { display: flex; align-items: center; gap: 9px; padding: 11px 10px; border-radius: 9px; text-decoration: none; color: var(--text); font-weight: 650; }
+.manager-nav a svg { flex: none; }
+.manager-nav a.active { background: var(--surface-subtle); color: var(--link); box-shadow: inset 3px 0 0 var(--accent); }
+.manager-nav a:hover { background: var(--surface-subtle); }
+.manager-nav-star { width: 22px; text-align: center; color: var(--star); font-size: 1.22rem; flex: none; }
+.manager-content { min-width: 0; }
+.manager-content:focus { outline: none; }
+.manager-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.manager-heading h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.manager-heading h1 + p { margin-top: 6px; }
+.manager-count { color: var(--link); font-weight: 700; font-size: .87rem; }
+.manager-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 15px; }
+.manager-toolbar label { display: grid; gap: 5px; min-width: 0; font-size: .86rem; font-weight: 650; }
+.manager-toolbar select { min-width: 176px; }
+.manager-toolbar .search-box { max-width: 400px; }
+.manager-table { width: 100%; border-spacing: 0; text-align: left; font-size: .87rem; }
+.manager-table th, .manager-table td { padding: 13px 11px; vertical-align: top; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.manager-table th { color: var(--muted); background: var(--surface-subtle); font-size: .78rem; font-weight: 700; }
+.manager-table th:first-child { border-top-left-radius: var(--radius); }
+.manager-table th:last-child { border-top-right-radius: var(--radius); }
+.manager-table tbody tr:last-child td { border-bottom: 0; }
+.manager-table td p { margin-top: 4px; }
+.manager-table .manager-order-number { font-weight: 700; text-decoration: none; }
+.manager-actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.manager-actions .button { min-height: 36px; padding: 7px 10px; font-size: .79rem; }
+.manager-product-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.manager-product-thumb { width: 66px; aspect-ratio: 1; flex: none; border-radius: 9px; overflow: hidden; background: var(--surface-subtle); }
+.manager-product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.manager-product-cell .small-badge { margin-top: 5px; }
+.manager-editor-photo { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 20px; align-items: center; padding-bottom: 20px; margin-bottom: 7px; border-bottom: 1px solid var(--border); }
+.manager-upload-preview { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--surface-subtle); }
+.manager-upload-preview img { width: 100%; height: 100%; object-fit: contain; }
+.manager-upload-preview .image-placeholder { display: flex; flex-direction: column; justify-content: center; gap: 8px; font-size: .85rem; }
+.manager-upload-fields { display: grid; gap: 8px; min-width: 0; }
+.manager-upload-fields label, .manager-field label { font-size: .88rem; font-weight: 650; }
+.manager-upload-fields input[type="file"] { max-width: 100%; padding: 9px; font-size: .84rem; }
+.manager-upload-fields input[type="file"]::file-selector-button { color: var(--text); background: var(--surface-subtle); border: 1px solid var(--control-border); border-radius: 6px; padding: 7px; margin-right: 8px; font: inherit; cursor: pointer; }
+.manager-upload-fields .text-button { justify-self: start; }
+.manager-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 7px; }
+.manager-field { display: grid; gap: 5px; min-width: 0; }
+.manager-span-two { grid-column: 1 / -1; }
+.manager-check { display: flex; align-items: center; gap: 9px; padding: 12px 0; }
+.manager-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 17px; border-top: 1px solid var(--border); margin-top: 12px; }
+.manager-review-list { display: grid; gap: 14px; }
+.manager-review-card { display: grid; gap: 15px; padding: 20px; }
+.manager-review-top { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: start; gap: 8px; }
+.manager-review-top .muted { margin-top: 5px; }
+.manager-review-text { white-space: pre-wrap; border-top: 1px solid var(--border); padding-top: 12px; overflow-wrap: anywhere; }
+.manager-review-card .manager-actions { justify-content: flex-end; }
+.manager-order-info { display: grid; gap: 14px; min-width: 0; }
+.manager-order-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.manager-order-layout .form-card { margin: 0; }
+.manager-order-layout .summary-card { order: initial; }
+.manager-order-layout .manager-actions { margin-top: 8px; }
+.manager-dialog { max-width: min(440px, calc(100vw - 24px)); width: 100%; border: 1px solid var(--control-border); border-radius: var(--radius); padding: 24px; background: var(--control); color: var(--text); box-shadow: var(--shadow); }
+.manager-dialog::backdrop { background: rgba(6, 19, 31, .75); backdrop-filter: blur(4px); }
+.manager-dialog form { display: grid; gap: 13px; }
+.manager-dialog label { font-weight: 700; }
+.manager-dialog .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+.manager-dialog .dialog-actions button { min-width: 90px; }
+.manager-denied { padding-block: 25px; display: grid; gap: 28px; }
+.manager-denied .brand { justify-self: start; }
+.manager-denied .empty-state { margin-inline: auto; max-width: 580px; width: 100%; }
+.manager-footer > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-block: 22px; }
+@media (max-width: 1050px) {
+  .manager-shell { grid-template-columns: 174px minmax(0, 1fr); gap: 15px; }
+  .manager-table th, .manager-table td { padding: 10px 8px; }
+  .manager-account { display: none; }
+  .manager-order-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .manager-shell { grid-template-columns: minmax(0, 1fr); gap: 15px; padding-block: 16px 36px; }
+  .manager-sidebar { position: static; padding: 10px; }
+  .manager-sidebar .section-kicker { margin: 4px 6px 8px; }
+  .manager-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .manager-nav a { justify-content: center; padding: 9px 5px; font-size: .84rem; gap: 4px; }
+  .manager-nav a svg, .manager-nav-star { width: 16px; }
+  .manager-header-inner { flex-wrap: wrap; min-height: auto; padding-block: 9px; gap: 9px; }
+  .manager-header-actions { flex-wrap: wrap; margin-left: auto; gap: 8px; }
+  .manager-header-actions .manager-return { order: 3; flex-basis: 100%; text-align: right; }
+  .manager-heading { align-items: start; flex-wrap: wrap; }
+  .manager-table, .manager-table tbody, .manager-table tr { display: block; width: 100%; }
+  .manager-table { background: none; border: 0; box-shadow: none; }
+  .manager-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .manager-table tbody { display: grid; gap: 11px; }
+  .manager-table tbody tr { padding: 13px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+  .manager-table tbody td { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr); gap: 8px; border: 0; padding: 6px 0; }
+  .manager-table tbody td::before { content: attr(data-label); color: var(--muted); font-weight: 600; font-size: .8rem; }
+  .manager-table tbody td .manager-actions { grid-column: 2; }
+  .manager-table tbody td.manager-action-cell { grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--border); margin-top: 6px; padding-top: 11px; }
+  .manager-table tbody td.manager-action-cell .manager-actions { grid-column: 1; }
+}
+@media (max-width: 500px) {
+  .manager-return { font-size: .78rem; }
+  .manager-header-actions { flex: 1 0 auto; justify-content: flex-end; min-width: 0; max-width: 100%; }
+  .manager-header-actions .manager-return { font-size: .75rem; }
+  .manager-dialog { padding: 17px; }
+  .manager-toolbar label, .manager-toolbar .search-box { width: 100%; max-width: none; }
+  .manager-editor-photo { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .manager-form-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .manager-product-cell { flex-wrap: wrap; gap: 6px; }
+  .manager-form-actions .button { flex: 1 1 130px; }
+  .manager-review-card { padding: 15px; }
+  .manager-review-card .manager-actions .button { flex: 1; }
+}

@@ -1,0 +1,7 @@
+-r base.txt
+
+coverage[toml]>=7.8,<8
+django-debug-toolbar>=5.2,<6
+pre-commit>=4.2,<5
+ruff>=0.11,<0.12
+
