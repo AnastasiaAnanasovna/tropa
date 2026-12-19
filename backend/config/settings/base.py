@@ -4,6 +4,8 @@ from pathlib import Path
 
 import environ
 
+from config import __version__
+
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BACKEND_DIR.parent
 
@@ -113,7 +115,7 @@ SIMPLE_JWT = {"SIGNING_KEY": env("JWT_SIGNING_KEY", default=SECRET_KEY)}
 SPECTACULAR_SETTINGS = {
     "TITLE": "Тропа — API магазина",
     "DESCRIPTION": "Каталог туристического снаряжения, отзывы, корзина и заказы.",
-    "VERSION": "0.2.0",
+    "VERSION": __version__,
     "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
         "ReviewStatusEnum": "catalog.models.Review.Status",
