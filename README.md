@@ -1,4 +1,4 @@
-# Тропа · v2.0.0
+# Тропа · v2.0.1
 
 Дипломная веб-платформа интернет-магазина туристического снаряжения и товаров
 для кемпинга. Покупатели выбирают товары, оформляют заказы и оставляют отзывы.
@@ -32,7 +32,7 @@ flowchart LR
 | Корзина и заказы | Транзакции, блокировки остатков, расчёт цены и веса на сервере, доставка и возврат товара на склад при отмене |
 | М1 — отзывы | Оценки от 1 до 5, уникальный отзыв пользователя на товар, модерация, рейтинг только по одобренным отзывам, пагинация |
 | Рабочее место | Очередь заказов, каталог с загрузкой фото, оптимистичная модерация, JWT и разграничение прав |
-| P4 | 56 Django-тестов на PostgreSQL 16, 32 Vitest-теста с Testing Library и MSW |
+| P4 | 58 Django-тестов на PostgreSQL 16, 32 Vitest-теста с Testing Library и MSW |
 | P6 | Ленивые маршруты и кэшируемые vendor-чанки |
 | P10 | Светлая и тёмная темы, системные предпочтения, сохранение темы, адаптивность до 360px |
 
@@ -102,7 +102,7 @@ Mailpit — на [localhost:8025](http://localhost:8025).
 2.0.0 крупные зависимости выделены через `manualChunks` в кэшируемые файлы.
 Размер каждого файла указан в КБ (минифицированный / gzip) по отчёту Vite.
 
-| Чанк | Статические маршруты | Ленивые маршруты | Релиз 2.0.0 |
+| Чанк | Статические маршруты | Ленивые маршруты | Релиз 2.0.1 |
 | --- | ---: | ---: | ---: |
 | Основной JS | 573,72 / 172,91 | 531,28 / 165,77 | **35,83 / 11,90** |
 | vendor-react | — | — | 209,66 / 65,30 |
@@ -127,7 +127,7 @@ Mailpit — на [localhost:8025](http://localhost:8025).
 Основной JS-файл сократился на 93,8% относительно сборки со статическими
 маршрутами. Общий объём JS первой загрузки релиза составляет 531,92 КБ
 (167,64 КБ gzip); зависимости повторно используются из браузерного кэша.
-Самый крупный чанк — 209,66 КБ, сборка проходит без предупреждения Vite о размере.
+Самый крупный чанк — 209,66 КБ, сборка 2.0.1 проходит без предупреждений Vite.
 Каталог и карточка товара доступны из основного маршрута, страницы персонала,
 авторизации, оформления заказа и личного кабинета загружаются отдельно.
 
@@ -155,18 +155,27 @@ curl -i http://localhost/healthz/
 curl -I http://localhost/
 ```
 
-Ожидаемый ответ healthcheck — `{"status":"ok","version":"2.0.0"}`.
+Ожидаемый ответ healthcheck — `{"status":"ok","version":"2.0.1"}`.
 Витрина доступна на [localhost](http://localhost/), Swagger —
 [localhost/api/docs/](http://localhost/api/docs/). Для другого `HTTP_PORT`
-добавьте порт к URL. Gunicorn запускается от пользователя app (uid 1000).
-Миграции, `collectstatic` и настройка группы менеджеров выполняются при
-старте единственного web-контейнера.
+добавьте порт к URL. Одноразовый сервис `init-volumes` настраивает владельца
+томов static и media до запуска Django, включая первый запуск с пустыми томами.
+Gunicorn запускается от пользователя app (uid 1000). Миграции, `collectstatic`
+и настройка группы менеджеров выполняются при старте web-контейнера.
 
-В пустой production-базе создайте администратора, заполните категории через
-`/admin/`, затем добавьте сотрудников в группу «Менеджеры» и заведите товары
-через `/manager/products`.
+Наполните пустую production-базу 8 категориями и 24 товарами с локальными
+фотографиями командой `seed_catalog`. Повторные вызовы добавляют отсутствующие
+позиции и обновляют изображения по артикулам. Цены, остатки и статус публикации
+существующих товаров сохраняются. Команда работает без демо-учётных записей,
+групп и отзывов.
+
+Создайте реальные учётные записи администратора и персонала с собственными
+паролями. После настройки группы «Менеджеры» назначьте её сотрудникам в
+`/admin/`. Товары можно редактировать через `/manager/products`.
 
 ```bash
+docker compose --env-file .env.prod -f docker-compose.prod.yml exec web python manage.py seed_catalog
+docker compose --env-file .env.prod -f docker-compose.prod.yml exec web python manage.py setup_groups
 docker compose --env-file .env.prod -f docker-compose.prod.yml exec web python manage.py createsuperuser
 docker compose --env-file .env.prod -f docker-compose.prod.yml exec web python manage.py check --settings=config.settings.prod
 ```
@@ -183,7 +192,7 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml down
 ## Развёртывание на VPS с доменом и HTTPS
 
 1. Подготовьте Linux VPS с Docker Engine и Compose, клонируйте репозиторий
-   и переключитесь на релиз `git checkout v2.0.0`. Направьте DNS A-запись
+   и переключитесь на релиз `git checkout v2.0.1`. Направьте DNS A-запись
    домена на публичный IPv4 VPS (AAAA — только при настроенном IPv6).
    Откройте TCP 80 и 443 для HTTP-01 и HTTPS, оставьте SSH для администрирования.
 2. Создайте `.env.prod` из шаблона, замените секреты, настройте
@@ -220,7 +229,17 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml down
    docker compose --env-file .env.prod -f docker-compose.prod.yml --profile ssl exec nginx-ssl nginx -t
    ```
 
-4. Запланируйте регулярное выполнение следующей команды через cron или
+4. Наполните витрину и создайте администратора с собственным паролем.
+   Учётные записи менеджеров создаются через Django admin с назначением
+   группы «Менеджеры».
+
+   ```bash
+   docker compose --env-file .env.prod -f docker-compose.prod.yml --profile ssl exec web python manage.py seed_catalog
+   docker compose --env-file .env.prod -f docker-compose.prod.yml --profile ssl exec web python manage.py setup_groups
+   docker compose --env-file .env.prod -f docker-compose.prod.yml --profile ssl exec web python manage.py createsuperuser
+   ```
+
+5. Запланируйте регулярное выполнение следующей команды через cron или
    systemd timer от пользователя, которому разрешено управлять Compose.
    Используйте рабочий каталог репозитория, чтобы найти `.env.prod`.
 
@@ -232,11 +251,10 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml down
    Параметры выпуска и продления сертификата описаны в
    [руководстве Certbot](https://eff-certbot.readthedocs.io/en/stable/using.html).
 
-5. После выпуска сертификата Nginx перенаправляет HTTP на HTTPS, обслуживает
+6. После выпуска сертификата Nginx перенаправляет HTTP на HTTPS, обслуживает
    `/.well-known/acme-challenge/`, разрешает TLS 1.2/1.3 и возвращает
    `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`.
    Перед включением домена убедитесь, что его поддомены также поддерживают HTTPS.
-   Создайте оператора и категории по инструкции для локального production.
    Для обновления сохраняйте резервные копии PostgreSQL и media до пересборки.
 
 ### Заголовки и защита прокси
@@ -253,6 +271,13 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml down
   и HSTS на год.
 
 ## Проверки
+
+Контроль патч-релиза 2.0.1: 58 тестов Django на PostgreSQL 16, 32 теста Vitest,
+Ruff, Oxlint, TypeScript, OpenAPI с валидацией, production-сборка и проверка
+`docker compose config` для HTTP и SSL. Команда `seed_catalog` проверена
+также в production-настройках на отдельной базе PostgreSQL, включая повторный
+запуск и отсутствие демо-учётных записей. Чистый запуск Docker на контрольном
+компьютере ограничен отсутствием доступа к Docker Engine.
 
 Контроль релиза 2.0.0: 56 тестов Django на PostgreSQL 16, 32 теста Vitest,
 Ruff, Oxlint, TypeScript, OpenAPI с валидацией и production-сборка прошли.
