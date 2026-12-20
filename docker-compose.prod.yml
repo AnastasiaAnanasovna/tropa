@@ -1,13 +1,20 @@
 name: tropa-prod
 
+x-web-image: &web-image
+  image: tropa-web:2.0.1
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+    target: prod
+
 x-nginx: &nginx-common
-  image: tropa-nginx:2.0.0
+  image: tropa-nginx:2.0.1
   build:
     context: .
     dockerfile: deploy/nginx/Dockerfile
     target: prod
     args:
-      VITE_APP_VERSION: "2.0.0"
+      VITE_APP_VERSION: "2.0.1"
   depends_on:
     web:
       condition: service_healthy
@@ -40,15 +47,28 @@ services:
     networks:
       - database
 
+  init-volumes:
+    <<: *web-image
+    user: "0:0"
+    restart: "no"
+    entrypoint: ["sh", "-c"]
+    command: ["mkdir -p /app/staticfiles /app/media && chown -R app:app /app/staticfiles /app/media"]
+    healthcheck:
+      disable: true
+    network_mode: none
+    volumes:
+      - static:/app/staticfiles
+      - media:/app/media
+
   web:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-      target: prod
+    <<: *web-image
+    user: app
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+      init-volumes:
+        condition: service_completed_successfully
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.prod
       SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in .env.prod}"

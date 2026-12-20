@@ -1,12 +1,20 @@
 from django.urls import path
 from drf_spectacular.utils import extend_schema
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from accounts.serializers import RussianTokenObtainPairSerializer
 from accounts.views import MeView, RegisterView
 
 
 class ObtainToken(TokenObtainPairView):
-    @extend_schema(description="Получить пару JWT по имени пользователя и паролю.")
+    serializer_class = RussianTokenObtainPairSerializer
+
+    @extend_schema(
+        description="Получить пару JWT по имени пользователя и паролю.",
+        request=TokenObtainPairSerializer,
+        responses=TokenObtainPairSerializer,
+    )
     def post(self, request, *args, **kwargs):
         return super().post(request, *args, **kwargs)
 

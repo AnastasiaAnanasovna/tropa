@@ -1,7 +1,26 @@
 from rest_framework.test import APITestCase
 
+from accounts.models import User
+
 
 class JWTTests(APITestCase):
+    def test_login_rejects_invalid_credentials_in_russian(self):
+        password = "Test-only-strong-93#"
+        User.objects.create_user(username="jwt-customer", password=password)
+        User.objects.create_user(username="jwt-disabled", password=password, is_active=False)
+
+        for username, submitted_password in (
+            ("jwt-customer", "incorrect-password"),
+            ("jwt-unknown", password),
+            ("jwt-disabled", password),
+        ):
+            with self.subTest(username=username):
+                response = self.client.post(
+                    "/api/auth/token/", {"username": username, "password": submitted_password}
+                )
+                self.assertEqual(response.status_code, 401)
+                self.assertEqual(response.json()["detail"], "Неверное имя пользователя или пароль.")
+
     def test_registration_login_refresh_and_me(self):
         credentials = {"username": "jwt-customer", "password": "Test-only-strong-93#"}
         self.assertEqual(self.client.get("/api/auth/me/").status_code, 401)
